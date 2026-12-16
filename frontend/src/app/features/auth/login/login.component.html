@@ -43,6 +43,8 @@
       }
     </div>
 
+    <a routerLink="/forgot-password" class="forgot-link">Forgot password?</a>
+
     <button type="submit" class="btn btn-primary btn-block" [disabled]="loading()">
       @if (loading()) { <span class="spinner"></span> Signing in… } @else { Sign in }
     </button>

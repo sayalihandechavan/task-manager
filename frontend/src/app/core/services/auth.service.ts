@@ -61,6 +61,14 @@ export class AuthService {
     );
   }
 
+  forgotPassword(email: string): Observable<{ message: string; resetUrl?: string }> {
+    return this.http.post<{ message: string; resetUrl?: string }>('/api/auth/forgot-password', { email });
+  }
+
+  resetPassword(token: string, password: string): Observable<{ message: string }> {
+    return this.http.post<{ message: string }>('/api/auth/reset-password', { token, password });
+  }
+
   logout(): void {
     this.http.post('/api/auth/logout', {}).pipe(catchError(() => of(null))).subscribe(() => {
       this.clearSession();

@@ -20,6 +20,8 @@ return static function (Router $router): void {
     $router->get('/api/auth/csrf', [AuthController::class, 'csrf']);
     $router->post('/api/auth/register', [AuthController::class, 'register'], [$csrf]);
     $router->post('/api/auth/login', [AuthController::class, 'login'], [$csrf]);
+    $router->post('/api/auth/forgot-password', [AuthController::class, 'forgotPassword'], [$csrf]);
+    $router->post('/api/auth/reset-password', [AuthController::class, 'resetPassword'], [$csrf]);
     $router->post('/api/auth/logout', [AuthController::class, 'logout'], [$auth, $csrf]);
     $router->get('/api/auth/me', [AuthController::class, 'me'], [$auth]);
 

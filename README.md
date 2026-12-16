@@ -23,6 +23,7 @@ More screenshots: [login](docs/screenshots/login.png) · [task form + AI](docs/s
 | 1. Full-stack CRUD (create, list, update, delete, status update, filter by status, pagination, loading/error states, validation on both sides) | ✅ Done | `backend/src`, `frontend/src/app/features/tasks` |
 | 2. Auth & RBAC (register/login with `password_hash`, session auth, 401/403, admin vs user, route guards, hidden admin UI, logout, idle + absolute session expiry, CSRF protection) | ✅ Done | `backend/src/Core/Session.php`, `backend/src/Middleware`, `frontend/src/app/core` |
 | 2. Bonus: audit logging of admin actions | ✅ Done | `audit_logs` table, Admin page |
+| 2. Bonus: password reset by email (hashed single-use token, 30 min expiry, no user enumeration, rate limited, SMTP + Mailpit) | ✅ Done
 | 3. Schema, optimised queries, EXPLAIN notes | ✅ Done | `database/schema.sql`, `database/queries.sql`, `database/EXPLAIN.md` |
 | 4. Docker (Dockerfiles, docker-compose with MySQL + phpMyAdmin, config from `.env`) | ✅ Done | `docker-compose.yml`, `backend/Dockerfile`, `frontend/Dockerfile` |
 | 5. Node.js / PostgreSQL variant | 📝 Described only | [Section 9](#9-task-5--nodejs--postgresql-variant-described) |
@@ -230,6 +231,26 @@ or missing CSRF token, **404** not found, **405** wrong method, **422** validati
   `HttpClient` copies it into the `X-XSRF-TOKEN` header; the API compares with `hash_equals`.
 * Authorization lives in the backend (`TaskService::find` and `RoleMiddleware`), the frontend only hides UI.
 * SQL injection: only prepared statements. XSS: Angular escapes all bindings.
+
+docker compose down -v## 6a. Password reset & email
+
+* `POST /api/auth/forgot-password` always answers the same message (no user enumeration), max 3 requests per user per 15 min.
+* A random 64-char token is emailed; only its SHA-256 hash is stored in `password_resets`. It expires after 30 minutes and is deleted after use.
+* Email is sent by `SmtpMailer` (a small SMTP client in `backend/src/Services/Mail`, no extra library) when `MAIL_HOST` is set. Otherwise `LogMailer` writes it to the PHP error log, and with `APP_DEBUG=true` the link is also shown on screen.
+* **Docker:** a Mailpit container catches all emails. Open <http://localhost:8025> to read the reset email.
+* **Real inbox (Gmail):** turn on 2-step verification, create an App Password (Google Account > Security > App passwords), then in `backend/.env`:
+
+```
+MAIL_HOST=smtp.gmail.com
+MAIL_PORT=587
+MAIL_ENCRYPTION=tls
+MAIL_USERNAME=your.address@gmail.com
+MAIL_PASSWORD=your-16-char-app-password
+MAIL_FROM_ADDRESS=your.address@gmail.com
+```
+
+Restart the API. The seed users have `@example.com` addresses, so register a user with your real email to test.
+
 
 ---
 
