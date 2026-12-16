@@ -162,15 +162,3 @@ Why 403 and not 404 for someone else's task: the brief asks for 403. (Some APIs 
 * `docker-compose.yml`: `db` (MySQL 8.4, auto-imports schema + seed, healthcheck), `backend` waits for healthy DB, `frontend`, `phpmyadmin`. All config from `.env`.
 
 ---
-
-## 9. Likely questions — short answers
-
-* **How do you stop a user editing another user's task?** `TaskService::find()` checks `isAdmin() || isOwnedBy()` before every read/update/delete → 403.
-* **Where is the password stored?** Only the bcrypt hash from `password_hash()`; `PASSWORD_DEFAULT` lets PHP upgrade the algorithm, and we rehash on login if needed.
-* **What happens if the session cookie is stolen?** HttpOnly blocks JS theft; `Secure` (on HTTPS) blocks sniffing; idle/absolute timeout limits the window; regeneration on login stops fixation. Further: bind session to user agent, or store sessions server-side in Redis with revocation.
-* **SQL injection?** Every query uses PDO prepared statements with real server-side prepares (`ATTR_EMULATE_PREPARES = false`). `LIKE` input is escaped for `%` and `_`.
-* **Why not a framework like Laravel?** To show the underlying concepts (routing, middleware, DI). In production I'd use Laravel/Symfony for the same patterns with less code.
-* **How would you scale the list endpoint?** Keyset pagination for deep pages, FULLTEXT index for search, cache the summary counts, read replicas.
-* **Why PUT and PATCH?** PUT replaces the editable fields (edit form), PATCH changes only the status (inline dropdown).
-* **Why 422 not 400 for validation?** 400 = malformed request (bad JSON); 422 = well-formed but semantically invalid data.
-* **What would you test first?** `TaskService` authorization rules and `Validator` (PHPUnit), then the guards and task form in Angular.

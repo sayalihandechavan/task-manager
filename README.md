@@ -7,7 +7,8 @@ A full-stack task manager built for the practical assessment.
 * **Database:** MySQL 8 / MariaDB with a normalised schema, composite indexes and EXPLAIN notes.
 * **Extras:** Docker Compose setup, AI task triage with the Claude API, admin audit log.
 
-![Tasks](docs/screenshots/tasks.png)
+![Tasks-admin](docs/screenshots/tasks-admin.png)
+![Tasks-user](docs/screenshots/tasks-user.png)
 
 More screenshots: [login](docs/screenshots/login.png) · [task form + AI](docs/screenshots/task-form-ai.png) · [admin](docs/screenshots/admin.png)
 
@@ -74,7 +75,7 @@ task-manager/
 │       ├── features/admin/     # admin dashboard (users + counts, audit log)
 │       └── shared/             # toast, confirm dialog
 └── docs/
-    └── WALKTHROUGH.md          # architecture & interview walkthrough
+    └── WALKTHROUGH.md          # architecture
 ```
 
 ---
