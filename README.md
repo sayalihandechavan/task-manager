@@ -380,10 +380,12 @@ git push -u origin main
 | Schema, seed, query tuning + EXPLAIN | ~0.5 h |
 | PHP API (core, auth, RBAC, tasks, admin) | ~1 h |
 | Angular UI (auth, tasks, admin, validation, styling) | ~1 h |
-| AI feature, Docker, documentation | ~0.5 h |
-| **Total** | **~3 h** |
+| Local setup on WAMP, testing and fixes | ~1 h |
+| Admin user filter, password reset with email | ~1 h |
+| Docker setup and testing, AI feature | ~1 h |
+| Documentation, screenshots, GitHub | ~0.5 h |
+| **Total** | **~6 h** |
 
 ## 13. What I would add next
 
-Unit tests (PHPUnit for services/repositories, Angular component tests), login rate limiting, password reset
-by email, keyset pagination for very large lists, and a CI pipeline.
+Unit tests (PHPUnit for services/repositories, Angular component tests), login rate limiting, keyset pagination for very large lists, and a CI pipeline.
