@@ -7,10 +7,24 @@ A full-stack task manager built for the practical assessment.
 * **Database:** MySQL 8 / MariaDB with a normalised schema, composite indexes and EXPLAIN notes.
 * **Extras:** Docker Compose setup, AI task triage with the Claude API, admin audit log.
 
-![Tasks-admin](docs/screenshots/tasks-admin.png)
-![Tasks-user](docs/screenshots/tasks-user.png)
+![register](docs/screenshots/01-register.png)
 
-More screenshots: [login](docs/screenshots/login.png) · [task form + AI](docs/screenshots/task-form-ai.png) · [admin](docs/screenshots/admin.png)
+![login](docs/screenshots/02-login.png)
+
+![create-task](docs/screenshots/03-create-task.png)
+
+![tasks-user](docs/screenshots/04-tasks-user.png)
+
+![tasks-admin](docs/screenshots/05-tasks-admin.png)
+
+![team-overview](docs/screenshots/06-team-overview.png)
+
+![forgot-password](docs/screenshots/07-forgot-password.png)
+
+![mailpit](docs/screenshots/08-mailpit.png)
+
+![reset-password](docs/screenshots/09-reset-password.png)
+
 
 > The original brief says React; this version uses **Angular** as requested for this role.
 
@@ -382,9 +396,9 @@ git push -u origin main
 | Angular UI (auth, tasks, admin, validation, styling) | ~1 h |
 | Local setup on WAMP, testing and fixes | ~1 h |
 | Admin user filter, password reset with email | ~1 h |
-| Docker setup and testing, AI feature | ~1 h |
-| Documentation, screenshots, GitHub | ~0.5 h |
-| **Total** | **~6 h** |
+| Docker setup and testing, AI feature | ~1.5 h |
+| Documentation, screenshots, GitHub | ~1 h |
+| **Total** | **~7 h** |
 
 ## 13. What I would add next
 
