@@ -31,12 +31,42 @@
 <section class="card board">
   <div class="toolbar">
     <div class="chips" role="tablist">
-      <button type="button" [class.active]="statusFilter() === ''" (click)="filterBy('')">All</button>
+      <button type="button" [class.active]="statusFilter() === ''" (click)="filterBy('')">
+        All
+      </button>
       @for (s of statuses; track s.value) {
-        <button type="button" [class.active]="statusFilter() === s.value" (click)="filterBy(s.value)">{{ s.label }}</button>
+        <button
+          type="button"
+          [class.active]="statusFilter() === s.value"
+          (click)="filterBy(s.value)"
+        >
+          {{ s.label }}
+        </button>
       }
     </div>
-    <input class="input search" type="search" placeholder="Search by title…" (input)="onSearch($any($event.target).value)" />
+
+    <div class="filters">
+      @if (auth.isAdmin()) {
+        <select
+          class="input user-filter"
+          aria-label="Filter by user"
+          (change)="filterByUser($any($event.target).value)"
+        >
+          <option value="">All users</option>
+
+          @for (u of users(); track u.id) {
+            <option [value]="u.id">{{ u.name }} ({{ u.taskCounts.total }})</option>
+          }
+        </select>
+      }
+
+      <input
+        class="input search"
+        type="search"
+        placeholder="Search by title…"
+        (input)="onSearch($any($event.target).value)"
+      />
+    </div>
   </div>
 
   @if (error()) {
@@ -59,8 +89,8 @@
     <div class="state">
       <div class="state-icon">📋</div>
       <h3>No tasks found</h3>
-      <p>{{ statusFilter() || search() ? 'Try a different filter or search.' : 'Create your first task to get started.' }}</p>
-      @if (!statusFilter() && !search()) {
+      <p>{{ statusFilter() || search() || userFilter() ? 'Try a different filter or search.' : 'Create your first task to get started.' }}</p>
+      @if (!statusFilter() && !search() && !userFilter()) {
         <button type="button" class="btn btn-primary" (click)="openCreate()">+ New task</button>
       }
     </div>
@@ -71,7 +101,9 @@
         <span>Priority</span>
         <span>Status</span>
         <span>Due</span>
-        @if (auth.isAdmin()) { <span>Owner</span> }
+        @if (auth.isAdmin()) {
+          <span>Owner</span>
+        }
         <span></span>
       </div>
       @for (task of tasks(); track task.id) {
@@ -79,30 +111,63 @@
           <div class="title-cell">
             <strong>{{ task.title }}</strong>
             <div class="meta">
-              @if (task.category) { <span class="badge neutral">{{ task.category }}</span> }
-              @if (task.description) { <span class="desc">{{ task.description }}</span> }
+              @if (task.category) {
+                <span class="badge neutral">{{ task.category }}</span>
+              }
+              @if (task.description) {
+                <span class="desc">{{ task.description }}</span>
+              }
             </div>
           </div>
-          <span><span class="badge" [class]="'badge priority-' + task.priority">{{ task.priority }}</span></span>
+          <span
+            ><span class="badge" [class]="'badge priority-' + task.priority">{{
+              task.priority
+            }}</span></span
+          >
           <span>
-            <select class="status-select" [class]="'status-select status-' + task.status" [value]="task.status"
-              [disabled]="updatingId() === task.id" (change)="changeStatus(task, $any($event.target).value)"
-              aria-label="Change status">
+            <select
+              class="status-select"
+              [class]="'status-select status-' + task.status"
+              [value]="task.status"
+              [disabled]="updatingId() === task.id"
+              (change)="changeStatus(task, $any($event.target).value)"
+              aria-label="Change status"
+            >
               @for (s of statuses; track s.value) {
-                <option [value]="s.value" [selected]="s.value === task.status">{{ s.label }}</option>
+                <option [value]="s.value" [selected]="s.value === task.status">
+                  {{ s.label }}
+                </option>
               }
             </select>
           </span>
           <span class="due" [class.overdue]="isOverdue(task)">
             {{ task.dueDate ? (task.dueDate | date: 'MMM d, y') : '—' }}
-            @if (isOverdue(task)) { <small>Overdue</small> }
+            @if (isOverdue(task)) {
+              <small>Overdue</small>
+            }
           </span>
           @if (auth.isAdmin()) {
             <span class="owner" [title]="task.owner?.email ?? ''">{{ task.owner?.name }}</span>
           }
           <span class="actions">
-            <button type="button" class="btn btn-icon" (click)="openEdit(task)" aria-label="Edit" title="Edit">✎</button>
-            <button type="button" class="btn btn-icon danger" (click)="deleting.set(task)" aria-label="Delete" title="Delete">🗑</button>
+            <button
+              type="button"
+              class="btn btn-icon"
+              (click)="openEdit(task)"
+              aria-label="Edit"
+              title="Edit"
+            >
+              ✎
+            </button>
+            <button
+              type="button"
+              class="btn btn-icon danger"
+              (click)="deleting.set(task)"
+              aria-label="Delete"
+              title="Delete"
+            >
+              🗑
+            </button>
           </span>
         </div>
       }
@@ -110,14 +175,38 @@
 
     @if (meta().totalPages > 1) {
       <div class="pagination">
-        <span class="muted">Showing page {{ meta().page }} of {{ meta().totalPages }} · {{ meta().total }} tasks</span>
+        <span class="muted"
+          >Showing page {{ meta().page }} of {{ meta().totalPages }} ·
+          {{ meta().total }} tasks</span
+        >
         <div class="pager">
-          <button type="button" class="btn btn-ghost" [disabled]="meta().page === 1" (click)="goToPage(meta().page - 1)">‹ Prev</button>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            [disabled]="meta().page === 1"
+            (click)="goToPage(meta().page - 1)"
+          >
+            ‹ Prev
+          </button>
           @for (p of pages(); track p) {
-            <button type="button" class="btn" [class.btn-primary]="p === meta().page" [class.btn-ghost]="p !== meta().page"
-              (click)="goToPage(p)">{{ p }}</button>
+            <button
+              type="button"
+              class="btn"
+              [class.btn-primary]="p === meta().page"
+              [class.btn-ghost]="p !== meta().page"
+              (click)="goToPage(p)"
+            >
+              {{ p }}
+            </button>
           }
-          <button type="button" class="btn btn-ghost" [disabled]="meta().page === meta().totalPages" (click)="goToPage(meta().page + 1)">Next ›</button>
+          <button
+            type="button"
+            class="btn btn-ghost"
+            [disabled]="meta().page === meta().totalPages"
+            (click)="goToPage(meta().page + 1)"
+          >
+            Next ›
+          </button>
         </div>
       </div>
     }
@@ -134,5 +223,6 @@
     [message]="'“' + task.title + '” will be permanently removed.'"
     [busy]="deleteBusy()"
     (confirm)="confirmDelete()"
-    (cancel)="deleting.set(null)" />
+    (cancel)="deleting.set(null)"
+  />
 }

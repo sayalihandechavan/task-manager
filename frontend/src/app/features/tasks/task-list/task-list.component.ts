@@ -3,7 +3,13 @@ import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angula
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Subject, debounceTime, distinctUntilChanged } from 'rxjs';
 import { apiErrorMessage } from '../../../core/models/api-error';
-import { PageMeta, StatusSummary, TASK_STATUSES, Task, TaskStatus } from '../../../core/models/task.model';
+import {
+  PageMeta,
+  StatusSummary,
+  TASK_STATUSES,
+  Task,
+  TaskStatus,
+} from '../../../core/models/task.model';
 import { UserWithCounts } from '../../../core/models/user.model';
 import { AdminService } from '../../../core/services/admin.service';
 import { AuthService } from '../../../core/services/auth.service';
@@ -54,7 +60,9 @@ export class TaskListComponent implements OnInit {
   protected readonly completion = computed(() =>
     this.totalTasks() === 0 ? 0 : Math.round((this.summary().done / this.totalTasks()) * 100),
   );
-  protected readonly pages = computed(() => Array.from({ length: this.meta().totalPages }, (_, i) => i + 1));
+  protected readonly pages = computed(() =>
+    Array.from({ length: this.meta().totalPages }, (_, i) => i + 1),
+  );
 
   private readonly searchInput$ = new Subject<string>();
 
@@ -71,7 +79,9 @@ export class TaskListComponent implements OnInit {
     this.loadSummary();
 
     if (this.auth.isAdmin()) {
-      this.adminService.users().subscribe({ next: (users) => this.users.set(users), error: () => undefined });
+      this.adminService
+        .users()
+        .subscribe({ next: (users) => this.users.set(users), error: () => undefined });
     }
   }
 
@@ -104,7 +114,9 @@ export class TaskListComponent implements OnInit {
   }
 
   loadSummary(): void {
-    this.taskService.summary().subscribe({ next: (s) => this.summary.set(s), error: () => undefined });
+    this.taskService
+      .summary()
+      .subscribe({ next: (s) => this.summary.set(s), error: () => undefined });
   }
 
   onSearch(term: string): void {

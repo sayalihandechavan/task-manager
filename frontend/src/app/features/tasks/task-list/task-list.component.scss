@@ -118,8 +118,19 @@
   }
 }
 
+.filters {
+  display: flex;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.user-filter {
+  width: 200px;
+}
+
 .search {
-  max-width: 280px;
+  width: 260px;
+  max-width: 100%;
 }
 
 .list {
