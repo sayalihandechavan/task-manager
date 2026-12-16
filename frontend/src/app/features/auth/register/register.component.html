@@ -1,0 +1,73 @@
+<section class="hero">
+  <div class="brand"><span class="logo">✓</span> TaskFlow</div>
+  <div>
+    <h1>Create your workspace in seconds.</h1>
+    <p>Sign up to start organising your tasks, track progress and let AI help you prioritise.</p>
+    <ul>
+      <li>Passwords hashed with bcrypt</li>
+      <li>Your tasks are private to you</li>
+      <li>Filter, search and paginate</li>
+    </ul>
+  </div>
+  <small>© TaskFlow</small>
+</section>
+
+<section class="panel">
+  <form class="form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h2>Create account</h2>
+    <p class="sub">It only takes a minute.</p>
+
+    @if (error()) {
+      <div class="alert alert-error">{{ error() }}</div>
+    }
+
+    <div class="field">
+      <label for="name">Full name</label>
+      <input id="name" class="input" formControlName="name" placeholder="Jane Doe" autocomplete="name" />
+      @if (showError('name')) {
+        <span class="error">Name must be between 2 and 100 characters.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" class="input" formControlName="email" placeholder="you@example.com" autocomplete="email" />
+      @if (showError('email')) {
+        <span class="error">
+          @if (form.controls.email.hasError('server')) {
+            {{ form.controls.email.getError('server') }}
+          } @else if (form.controls.email.hasError('required')) {
+            Email is required.
+          } @else {
+            Enter a valid email address.
+          }
+        </span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <input id="password" type="password" class="input" formControlName="password" placeholder="At least 8 characters"
+        autocomplete="new-password" />
+      @if (showError('password')) {
+        <span class="error">Use 8+ characters with at least one letter and one number.</span>
+      } @else {
+        <span class="hint">Min 8 characters, include a letter and a number.</span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="confirmPassword">Confirm password</label>
+      <input id="confirmPassword" type="password" class="input" formControlName="confirmPassword" autocomplete="new-password" />
+      @if (form.controls.confirmPassword.touched && form.hasError('passwordMismatch')) {
+        <span class="error">Passwords do not match.</span>
+      }
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block" [disabled]="loading()">
+      @if (loading()) { <span class="spinner"></span> Creating account… } @else { Create account }
+    </button>
+
+    <p class="switch">Already have an account? <a routerLink="/login">Sign in</a></p>
+  </form>
+</section>

@@ -1,0 +1,89 @@
+<div class="modal-backdrop" (click)="closed.emit()">
+  <form class="modal" role="dialog" aria-modal="true" [formGroup]="form" (ngSubmit)="submit()" (click)="$event.stopPropagation()" novalidate>
+    <div class="modal-header">
+      <h2>{{ task() ? 'Edit task' : 'New task' }}</h2>
+      <button type="button" class="btn btn-icon" (click)="closed.emit()" aria-label="Close">✕</button>
+    </div>
+
+    <div class="modal-body">
+      @if (error()) {
+        <div class="alert alert-error">{{ error() }}</div>
+      }
+
+      <div class="field">
+        <label for="title">Title *</label>
+        <input id="title" class="input" formControlName="title" placeholder="e.g. Fix checkout bug before Friday release" />
+        @if (invalid('title')) {
+          <span class="error">Title is required (3–150 characters).</span>
+        }
+      </div>
+
+      <div class="field">
+        <label for="description">Description</label>
+        <textarea id="description" class="input" formControlName="description" rows="3" placeholder="Add more details…"></textarea>
+        @if (invalid('description')) {
+          <span class="error">Description can be at most 2000 characters.</span>
+        }
+      </div>
+
+      <div class="ai-box">
+        <div>
+          <strong>✨ AI assist</strong>
+          <p>Let AI suggest priority and category from the title and description.</p>
+        </div>
+        <button type="button" class="btn btn-ghost" (click)="suggest()" [disabled]="suggesting()">
+          @if (suggesting()) { <span class="spinner dark"></span> Thinking… } @else { Suggest }
+        </button>
+      </div>
+      @if (suggestion(); as s) {
+        <div class="ai-result">
+          Suggested <span class="badge" [class]="'badge priority-' + s.priority">{{ s.priority }}</span>
+          <span class="badge neutral">{{ s.category }}</span>
+          <small>{{ s.reason }} ({{ s.source === 'claude' ? 'Claude' : 'rules' }})</small>
+        </div>
+      }
+
+      <div class="grid">
+        <div class="field">
+          <label for="status">Status *</label>
+          <select id="status" class="input" formControlName="status">
+            @for (s of statuses; track s.value) {
+              <option [value]="s.value">{{ s.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="priority">Priority *</label>
+          <select id="priority" class="input" formControlName="priority">
+            @for (p of priorities; track p.value) {
+              <option [value]="p.value">{{ p.label }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="category">Category</label>
+          <select id="category" class="input" formControlName="category">
+            <option value="">None</option>
+            @for (c of categories; track c) {
+              <option [value]="c">{{ c }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="dueDate">Due date</label>
+          <input id="dueDate" type="date" class="input" formControlName="dueDate" [min]="task() ? '' : today" />
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button type="button" class="btn btn-ghost" (click)="closed.emit()">Cancel</button>
+      <button type="submit" class="btn btn-primary" [disabled]="saving()">
+        @if (saving()) { <span class="spinner"></span> Saving… } @else { {{ task() ? 'Save changes' : 'Create task' }} }
+      </button>
+    </div>
+  </form>
+</div>

@@ -1,0 +1,78 @@
+<section class="page-head">
+  <div>
+    <p class="eyebrow">Admin</p>
+    <h1>Team overview</h1>
+    <p class="muted">Users, their workload and recent admin activity.</p>
+  </div>
+  <button type="button" class="btn btn-ghost" (click)="load()" [disabled]="loading()">↻ Refresh</button>
+</section>
+
+@if (error()) {
+  <div class="alert alert-error">{{ error() }}</div>
+}
+
+<section class="stats">
+  <div class="stat card"><span>Users</span><strong>{{ totals().users }}</strong></div>
+  <div class="stat card"><span>Total tasks</span><strong>{{ totals().tasks }}</strong></div>
+  <div class="stat card"><span>Completed</span><strong>{{ totals().done }}</strong></div>
+</section>
+
+<div class="layout">
+  <section class="card">
+    <h3 class="card-title">Users & task counts</h3>
+    @if (loading()) {
+      @for (i of [1, 2, 3]; track i) {
+        <div class="skeleton" style="height: 44px; margin: 0.75rem 1.25rem"></div>
+      }
+    } @else {
+      <table>
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Role</th>
+            <th>Workload</th>
+            <th class="num">Total</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (user of users(); track user.id) {
+            <tr>
+              <td>
+                <strong>{{ user.name }}</strong>
+                <small>{{ user.email }}</small>
+              </td>
+              <td><span class="badge" [class.role-admin]="user.role === 'admin'" [class.neutral]="user.role !== 'admin'">{{ user.role }}</span></td>
+              <td>
+                <div class="bar" [title]="user.taskCounts.todo + ' to do · ' + user.taskCounts.inProgress + ' in progress · ' + user.taskCounts.done + ' done'">
+                  <span class="todo" [style.width.%]="percent(user.taskCounts.todo, user.taskCounts.total)"></span>
+                  <span class="doing" [style.width.%]="percent(user.taskCounts.inProgress, user.taskCounts.total)"></span>
+                  <span class="done" [style.width.%]="percent(user.taskCounts.done, user.taskCounts.total)"></span>
+                </div>
+                <small>{{ user.taskCounts.todo }} / {{ user.taskCounts.inProgress }} / {{ user.taskCounts.done }}</small>
+              </td>
+              <td class="num">{{ user.taskCounts.total }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+
+  <section class="card">
+    <h3 class="card-title">Audit log</h3>
+    @if (!loading() && logs().length === 0) {
+      <p class="empty">No admin actions on other users' tasks yet.</p>
+    }
+    <ul class="timeline">
+      @for (log of logs(); track log.id) {
+        <li>
+          <span class="dot"></span>
+          <div>
+            <strong>{{ log.actorName }}</strong> · <code>{{ log.action }}</code> on task #{{ log.entityId }}
+            <small>{{ log.createdAt | date: 'MMM d, HH:mm' }}</small>
+          </div>
+        </li>
+      }
+    </ul>
+  </section>
+</div>

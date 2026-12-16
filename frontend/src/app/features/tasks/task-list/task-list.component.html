@@ -1,0 +1,138 @@
+<section class="page-head">
+  <div>
+    <p class="eyebrow">{{ auth.isAdmin() ? 'Admin view · all users' : 'Your workspace' }}</p>
+    <h1>Hello, {{ auth.user()?.name?.split(' ')?.[0] }} 👋</h1>
+    <p class="muted">Here is what is on your plate today.</p>
+  </div>
+  <button type="button" class="btn btn-primary" (click)="openCreate()">+ New task</button>
+</section>
+
+<section class="stats">
+  <div class="stat card">
+    <span class="label">Total</span>
+    <strong>{{ totalTasks() }}</strong>
+    <div class="progress"><span [style.width.%]="completion()"></span></div>
+    <small>{{ completion() }}% completed</small>
+  </div>
+  <div class="stat card todo">
+    <span class="label">To do</span>
+    <strong>{{ summary().todo }}</strong>
+  </div>
+  <div class="stat card progress-card">
+    <span class="label">In progress</span>
+    <strong>{{ summary()['in-progress'] }}</strong>
+  </div>
+  <div class="stat card done">
+    <span class="label">Done</span>
+    <strong>{{ summary().done }}</strong>
+  </div>
+</section>
+
+<section class="card board">
+  <div class="toolbar">
+    <div class="chips" role="tablist">
+      <button type="button" [class.active]="statusFilter() === ''" (click)="filterBy('')">All</button>
+      @for (s of statuses; track s.value) {
+        <button type="button" [class.active]="statusFilter() === s.value" (click)="filterBy(s.value)">{{ s.label }}</button>
+      }
+    </div>
+    <input class="input search" type="search" placeholder="Search by title…" (input)="onSearch($any($event.target).value)" />
+  </div>
+
+  @if (error()) {
+    <div class="state">
+      <div class="state-icon error">!</div>
+      <h3>Something went wrong</h3>
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn-ghost" (click)="loadTasks()">Try again</button>
+    </div>
+  } @else if (loading()) {
+    <div class="list">
+      @for (row of skeletonRows; track row) {
+        <div class="row skeleton-row">
+          <div class="skeleton" style="height: 18px; width: 45%"></div>
+          <div class="skeleton" style="height: 14px; width: 25%"></div>
+        </div>
+      }
+    </div>
+  } @else if (tasks().length === 0) {
+    <div class="state">
+      <div class="state-icon">📋</div>
+      <h3>No tasks found</h3>
+      <p>{{ statusFilter() || search() ? 'Try a different filter or search.' : 'Create your first task to get started.' }}</p>
+      @if (!statusFilter() && !search()) {
+        <button type="button" class="btn btn-primary" (click)="openCreate()">+ New task</button>
+      }
+    </div>
+  } @else {
+    <div class="list">
+      <div class="row head" [class.admin]="auth.isAdmin()">
+        <span>Task</span>
+        <span>Priority</span>
+        <span>Status</span>
+        <span>Due</span>
+        @if (auth.isAdmin()) { <span>Owner</span> }
+        <span></span>
+      </div>
+      @for (task of tasks(); track task.id) {
+        <div class="row" [class.is-done]="task.status === 'done'" [class.admin]="auth.isAdmin()">
+          <div class="title-cell">
+            <strong>{{ task.title }}</strong>
+            <div class="meta">
+              @if (task.category) { <span class="badge neutral">{{ task.category }}</span> }
+              @if (task.description) { <span class="desc">{{ task.description }}</span> }
+            </div>
+          </div>
+          <span><span class="badge" [class]="'badge priority-' + task.priority">{{ task.priority }}</span></span>
+          <span>
+            <select class="status-select" [class]="'status-select status-' + task.status" [value]="task.status"
+              [disabled]="updatingId() === task.id" (change)="changeStatus(task, $any($event.target).value)"
+              aria-label="Change status">
+              @for (s of statuses; track s.value) {
+                <option [value]="s.value" [selected]="s.value === task.status">{{ s.label }}</option>
+              }
+            </select>
+          </span>
+          <span class="due" [class.overdue]="isOverdue(task)">
+            {{ task.dueDate ? (task.dueDate | date: 'MMM d, y') : '—' }}
+            @if (isOverdue(task)) { <small>Overdue</small> }
+          </span>
+          @if (auth.isAdmin()) {
+            <span class="owner" [title]="task.owner?.email ?? ''">{{ task.owner?.name }}</span>
+          }
+          <span class="actions">
+            <button type="button" class="btn btn-icon" (click)="openEdit(task)" aria-label="Edit" title="Edit">✎</button>
+            <button type="button" class="btn btn-icon danger" (click)="deleting.set(task)" aria-label="Delete" title="Delete">🗑</button>
+          </span>
+        </div>
+      }
+    </div>
+
+    @if (meta().totalPages > 1) {
+      <div class="pagination">
+        <span class="muted">Showing page {{ meta().page }} of {{ meta().totalPages }} · {{ meta().total }} tasks</span>
+        <div class="pager">
+          <button type="button" class="btn btn-ghost" [disabled]="meta().page === 1" (click)="goToPage(meta().page - 1)">‹ Prev</button>
+          @for (p of pages(); track p) {
+            <button type="button" class="btn" [class.btn-primary]="p === meta().page" [class.btn-ghost]="p !== meta().page"
+              (click)="goToPage(p)">{{ p }}</button>
+          }
+          <button type="button" class="btn btn-ghost" [disabled]="meta().page === meta().totalPages" (click)="goToPage(meta().page + 1)">Next ›</button>
+        </div>
+      </div>
+    }
+  }
+</section>
+
+@if (formOpen()) {
+  <app-task-form [task]="editing()" (saved)="onSaved()" (closed)="formOpen.set(false)" />
+}
+
+@if (deleting(); as task) {
+  <app-confirm-dialog
+    title="Delete this task?"
+    [message]="'“' + task.title + '” will be permanently removed.'"
+    [busy]="deleteBusy()"
+    (confirm)="confirmDelete()"
+    (cancel)="deleting.set(null)" />
+}

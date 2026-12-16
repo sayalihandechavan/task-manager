@@ -1,0 +1,28 @@
+<header class="topbar">
+  <div class="inner">
+    <a routerLink="/tasks" class="brand">
+      <span class="logo">✓</span>
+      <span>TaskFlow</span>
+    </a>
+
+    <nav>
+      <a routerLink="/tasks" routerLinkActive="active">Tasks</a>
+      @if (auth.isAdmin()) {
+        <a routerLink="/admin" routerLinkActive="active">Admin</a>
+      }
+    </nav>
+
+    <div class="profile">
+      <div class="avatar">{{ initials() }}</div>
+      <div class="who">
+        <strong>{{ auth.user()?.name }}</strong>
+        <span class="badge" [class.role-admin]="auth.isAdmin()" [class.neutral]="!auth.isAdmin()">{{ auth.user()?.role }}</span>
+      </div>
+      <button type="button" class="btn btn-ghost" (click)="auth.logout()">Logout</button>
+    </div>
+  </div>
+</header>
+
+<main class="content">
+  <router-outlet />
+</main>

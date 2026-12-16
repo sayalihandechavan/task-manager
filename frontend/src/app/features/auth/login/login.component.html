@@ -1,0 +1,58 @@
+<section class="hero">
+  <div class="brand"><span class="logo">✓</span> TaskFlow</div>
+  <div>
+    <h1>Organise your work. Ship on time.</h1>
+    <p>Plan, prioritise and track tasks with your team. AI suggests the right priority and category for you.</p>
+    <ul>
+      <li>Secure session-based login</li>
+      <li>Role-based access for admins and users</li>
+      <li>AI-assisted task triage</li>
+    </ul>
+  </div>
+  <small>© TaskFlow</small>
+</section>
+
+<section class="panel">
+  <form class="form-card" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <h2>Sign in</h2>
+    <p class="sub">Enter your credentials to access your tasks.</p>
+
+    @if (error()) {
+      <div class="alert alert-error">{{ error() }}</div>
+    }
+
+    <div class="field">
+      <label for="email">Email</label>
+      <input id="email" type="email" class="input" formControlName="email" placeholder="you@example.com" autocomplete="email" />
+      @if (form.controls.email.touched && form.controls.email.invalid) {
+        <span class="error">
+          {{ form.controls.email.hasError('required') ? 'Email is required.' : 'Enter a valid email address.' }}
+        </span>
+      }
+    </div>
+
+    <div class="field">
+      <label for="password">Password</label>
+      <div class="password-wrap">
+        <input id="password" [type]="showPassword() ? 'text' : 'password'" class="input" formControlName="password"
+          placeholder="••••••••" autocomplete="current-password" />
+        <button type="button" (click)="showPassword.set(!showPassword())">{{ showPassword() ? 'Hide' : 'Show' }}</button>
+      </div>
+      @if (form.controls.password.touched && form.controls.password.invalid) {
+        <span class="error">Password is required.</span>
+      }
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-block" [disabled]="loading()">
+      @if (loading()) { <span class="spinner"></span> Signing in… } @else { Sign in }
+    </button>
+
+    <p class="switch">New here? <a routerLink="/register">Create an account</a></p>
+
+    <div class="demo">
+      <strong>Demo accounts</strong><br />
+      <button type="button" (click)="fillDemo('admin@example.com', 'Admin@123')">Admin</button>
+      <button type="button" (click)="fillDemo('user@example.com', 'User@123')">User</button>
+    </div>
+  </form>
+</section>

@@ -1,0 +1,16 @@
+{
+  "name": "demo/task-manager-api",
+  "description": "Task Manager REST API (PHP, OOP, MySQL, session auth)",
+  "type": "project",
+  "require": {
+    "php": ">=8.1",
+    "ext-pdo": "*",
+    "ext-json": "*",
+    "anthropic-ai/sdk": "^1.0",
+    "guzzlehttp/guzzle": "^7"
+  },
+  "autoload": {
+    "psr-4": { "App\\": "src/" }
+  },
+  "config": { "optimize-autoloader": true, "sort-packages": true }
+}
