@@ -403,3 +403,4 @@ git push -u origin main
 ## 13. What I would add next
 
 Unit tests (PHPUnit for services/repositories, Angular component tests), login rate limiting, keyset pagination for very large lists, and a CI pipeline.
+git pull practice
